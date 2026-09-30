@@ -14,16 +14,9 @@ jobs:
       - name: Deploy using Docker Compose
         run: |
           set -e
-
           cd /home/w1ggle/Portfolio
-
-          echo "Pulling latest code..."
           git fetch origin main
           git reset --hard origin/main
-
-          echo "Building and starting containers..."
           docker compose up -d --build
-
-          echo "Cleaning unused images..."
           docker image prune -f
 ```
