@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Chrome, Connect, CvButton, Marquee, TerminalWindow } from './Extras'
-import { about, nav, profile, projects, skills } from './data'
+import { Chrome, Connect, CvButton, Marquee, Skills, TerminalWindow } from './Extras'
+import { about, nav, profile, projects } from './data'
 
 export default function App() {
   const [open, setOpen] = useState(false)
@@ -185,24 +185,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="section" id="skills">
-          <div className="section-head">
-            <p className="kicker">03 — Skills</p>
-            <h2>Tools I reach for daily.</h2>
-          </div>
-          <div className="skills-grid">
-            {Object.entries(skills).map(([group, items]) => (
-              <div className="skill-col" key={group}>
-                <h3>{group}</h3>
-                <ul className="list">
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Skills />
 
         <section className="section" id="contact">
           <div className="section-head">
