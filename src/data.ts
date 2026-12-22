@@ -7,6 +7,8 @@ export const profile = {
   availability: 'Open to internships and freelance',
   github: 'https://github.com/w1gglewkshop',
   linkedin: 'https://www.linkedin.com/in/bishwash-khadka-7a7bab319/',
+  tryhackme: 'https://tryhackme.com/p/w1ggleong',
+  cv: '/cv.pdf',
 }
 
 export const nav = [

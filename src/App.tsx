@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Chrome, Connect, CvButton, Marquee, TerminalWindow } from './Extras'
 import { about, nav, profile, projects, skills } from './data'
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
 
   return (
     <>
+      <Chrome />
       <header className="site-nav">
         <a className="mark" href="#top">
           <span>B</span>
@@ -95,6 +97,7 @@ export default function App() {
               <a className="btn btn-ghost" href={profile.github} target="_blank" rel="noreferrer">
                 GitHub
               </a>
+              <CvButton />
             </div>
           </div>
           <aside className="hero-aside" aria-label="Quick facts">
@@ -127,6 +130,9 @@ export default function App() {
             </dl>
           </aside>
         </section>
+
+        <Marquee />
+        <TerminalWindow />
 
         <section className="section" id="work">
           <div className="section-head">
@@ -203,6 +209,7 @@ export default function App() {
             <p className="kicker">04 — Contact</p>
             <h2>Tell me what you are building.</h2>
           </div>
+          <Connect />
           <div className="contact-grid">
             <div>
               <p className="lede" style={{ marginTop: 0 }}>
