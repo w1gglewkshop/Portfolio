@@ -1,4 +1,4 @@
-const SEL = '.hero-aside,.project,.panel,.skill-col,.stat,.sgroup,.focus-card'
+const SEL = '.hero-aside,.project,.panel,.skill-col,.stat,.sgroup,.focus-card,.acard,.cinfo,.cform'
 export function initFx() {
   document.addEventListener('pointermove', (e) => {
     const el = (e.target as Element | null)?.closest<HTMLElement>(SEL)
@@ -25,7 +25,7 @@ export function initFx() {
   )
   window.setTimeout(() => {
     document
-      .querySelectorAll('.section-head,.project,.panel,.focus-card,.sgroup,.about-copy,.contact-grid,.ft')
+      .querySelectorAll('.section-head,.project,.panel,.focus-card,.sgroup,.acard,.timeline,.cinfo,.cform,.foot-grid,.ft')
       .forEach((el) => {
         el.classList.add('reveal')
         io.observe(el)

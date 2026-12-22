@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { profile, skills } from './data'
+import { nav, profile, skills } from './data'
 import { ICONS } from './icons'
 
 type Key = keyof typeof ICONS
@@ -226,3 +226,157 @@ export const CvButton = () => (
     <Icon k="cv" /> Download CV
   </a>
 )
+
+export const StatIcon = ({ k }: { k: Key }) => (
+  <span className="sicon">
+    <Icon k={k} />
+  </span>
+)
+
+function useClock(tz?: string) {
+  const [t, setT] = useState(() => new Date())
+  useEffect(() => {
+    const id = window.setInterval(() => setT(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return t.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+}
+
+const STEPS: [Key, string][] = [
+  ['route', 'Start with the user path, not the stack.'],
+  ['rocket', 'Ship a thin slice, then tighten the details.'],
+  ['pen', 'Write notes so future-me is not lost.'],
+  ['bulb', 'Prefer clarity over cleverness.'],
+]
+const ABOUT_ICONS: Key[] = ['laptop', 'network', 'search']
+
+export function About({ text }: { text: string[] }) {
+  return (
+    <section className="section" id="about">
+      <div className="section-head">
+        <p className="kicker">02 — About</p>
+        <h2>Curious, practical, a little obsessive.</h2>
+      </div>
+      <div className="about-grid">
+        <div className="about-copy">
+          {text.map((p, i) => (
+            <div className="acard tilt" key={p}>
+              <span className="sicon">
+                <Icon k={ABOUT_ICONS[i % 3]} />
+              </span>
+              <p>{p}</p>
+            </div>
+          ))}
+        </div>
+        <aside className="panel timeline">
+          <h3>How I like to work</h3>
+          {STEPS.map(([k, s], i) => (
+            <div className="step" key={s}>
+              <span className="sicon">
+                <Icon k={k} />
+                <b>{i + 1}</b>
+              </span>
+              <p>{s}</p>
+            </div>
+          ))}
+        </aside>
+      </div>
+    </section>
+  )
+}
+
+type CProps = {
+  copied: boolean
+  sent: boolean
+  copyEmail: () => void
+  onSubmit: React.FormEventHandler<HTMLFormElement>
+}
+
+export function Contact({ copied, sent, copyEmail, onSubmit }: CProps) {
+  const kt = useClock('Asia/Kathmandu')
+  return (
+    <section className="section" id="contact">
+      <div className="section-head">
+        <p className="kicker">04 — Contact</p>
+        <h2>Tell me what you are building.</h2>
+      </div>
+      <Connect />
+      <div className="contact-grid">
+        <div className="cinfo">
+          <span className="badge"><i />{profile.availability}</span>
+          <p className="lede" style={{ marginTop: 14 }}>
+            Internships, class collaborations, or a product that needs a thoughtful builder — I read every note.
+          </p>
+          <div className="irow">
+            <Icon k="mail" />
+            <span>{profile.email}</span>
+            <button type="button" className={`copy ${copied ? 'ok' : ''}`} onClick={copyEmail} aria-label="Copy email">
+              <Icon k={copied ? 'check' : 'copy'} />
+            </button>
+          </div>
+          <div className="irow"><Icon k="pin" /><span>{profile.location}</span></div>
+          <div className="irow"><Icon k="clock" /><span>{kt} local time</span></div>
+          <div className="irow"><Icon k="cap" /><span>{profile.school}</span></div>
+        </div>
+        <form className="cform" onSubmit={onSubmit}>
+          <label className="field"><Icon k="user" /><input name="name" autoComplete="name" placeholder="Your name" required /></label>
+          <label className="field"><Icon k="mail" /><input name="email" type="email" autoComplete="email" placeholder="Your email" required /></label>
+          <label className="field area"><Icon k="comment" /><textarea name="message" placeholder="What are you building?" required /></label>
+          <button className="btn btn-primary send" type="submit">
+            <Icon k="plane" /> Send a note
+          </button>
+          {sent ? <p className="form-note"><Icon k="check" /> Opening your mail app…</p> : null}
+        </form>
+      </div>
+    </section>
+  )
+}
+
+export function Footer() {
+  const kt = useClock('Asia/Kathmandu')
+  const soc: [Key, string, string, string][] = [
+    ['linkedin', 'LinkedIn', profile.linkedin, '#0a66c2'],
+    ['github', 'GitHub', profile.github, '#a371f7'],
+    ['tryhackme', 'TryHackMe', profile.tryhackme, '#ff4d4d'],
+    ['mail', 'Email', `mailto:${profile.email}`, '#ea4335'],
+    ['cv', 'CV', profile.cv, '#19e3c1'],
+  ]
+  return (
+    <footer className="foot">
+      <div className="foot-grid">
+        <div>
+          <a className="mark" href="#top"><span>{profile.name[0]}</span> {profile.name}</a>
+          <p className="fmuted">{profile.role}. Learning how systems break, then building them to hold.</p>
+          <span className="badge"><i />{profile.availability}</span>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          {nav.map((n) => <a key={n.id} className="flink" href={`#${n.id}`}>{n.label}</a>)}
+        </div>
+        <div>
+          <h4>Find me online</h4>
+          <div className="socs">
+            {soc.map(([k, t, h, c]) => (
+              <a key={t} className="soc" aria-label={t} title={t} href={h} style={{ '--c': c } as React.CSSProperties}
+                target={h.startsWith('http') ? '_blank' : undefined} rel="noreferrer" download={t === 'CV' ? 'Bishwash-CV.pdf' : undefined}>
+                <Icon k={k} />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h4>Info</h4>
+          <p className="irow"><Icon k="mail" /><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+          <p className="irow"><Icon k="pin" />{profile.location}</p>
+          <p className="irow"><Icon k="cap" />{profile.school}</p>
+          <p className="irow"><Icon k="clock" />{kt} Kathmandu</p>
+        </div>
+      </div>
+      <div className="foot-bar">
+        <span>© {new Date().getFullYear()} {profile.name}. All rights reserved.</span>
+        <span>Built with React + Vite · Hosted on Cloudflare</span>
+        <a href="#top" className="up"><Icon k="arrowup" /> Back to top</a>
+      </div>
+    </footer>
+  )
+}

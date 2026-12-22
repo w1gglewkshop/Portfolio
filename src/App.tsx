@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Chrome, Connect, CvButton, Marquee, Skills, TerminalWindow } from './Extras'
+import { About, Chrome, Contact, CvButton, Footer, Marquee, Skills, StatIcon, TerminalWindow } from './Extras'
 import { about, nav, profile, projects } from './data'
 
 export default function App() {
@@ -116,17 +116,30 @@ export default function App() {
 
             <dl>
               <div className="stat">
+                <StatIcon k="pin" />
                 <dt>Based in</dt>
                 <dd>{profile.location}</dd>
               </div>
               <div className="stat">
+                <StatIcon k="cap" />
                 <dt>Studies</dt>
                 <dd>{profile.school}</dd>
               </div>
               <div className="stat">
+                <StatIcon k="laptop" />
                 <dt>Focus</dt>
                 <dd>Full-stack &amp; networks</dd>
               </div>
+              <div className="stat">
+                <StatIcon k="bolt" />
+                <dt>Status</dt>
+                <dd>{profile.availability}</dd>
+              </div>
+              <a className="stat" href={profile.tryhackme} target="_blank" rel="noreferrer">
+                <StatIcon k="shield" />
+                <dt>TryHackMe</dt>
+                <dd>w1ggleong</dd>
+              </a>
             </dl>
           </aside>
         </section>
@@ -162,79 +175,14 @@ export default function App() {
           </div>
         </section>
 
-        <section className="section" id="about">
-          <div className="section-head">
-            <p className="kicker">02 — About</p>
-            <h2>Curious, practical, a little obsessive.</h2>
-          </div>
-          <div className="about-grid">
-            <div className="about-copy">
-              {about.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <aside className="panel">
-              <h3>How I like to work</h3>
-              <ul className="list">
-                <li>Start with the user path, not the stack.</li>
-                <li>Ship a thin slice, then tighten the details.</li>
-                <li>Write notes so future-me is not lost.</li>
-                <li>Prefer clarity over cleverness.</li>
-              </ul>
-            </aside>
-          </div>
-        </section>
+        <About text={about} />
 
         <Skills />
 
-        <section className="section" id="contact">
-          <div className="section-head">
-            <p className="kicker">04 — Contact</p>
-            <h2>Tell me what you are building.</h2>
-          </div>
-          <Connect />
-          <div className="contact-grid">
-            <div>
-              <p className="lede" style={{ marginTop: 0 }}>
-                Internships, class collaborations, or a product that needs a
-                thoughtful builder — I read every note.
-              </p>
-              <p>
-                <button className="btn btn-ghost" type="button" onClick={copyEmail}>
-                  {copied ? 'Copied' : profile.email}
-                </button>
-              </p>
-            </div>
-            <form onSubmit={onSubmit}>
-              <label>
-                Name
-                <input name="name" autoComplete="name" required />
-              </label>
-              <label>
-                Email
-                <input name="email" type="email" autoComplete="email" required />
-              </label>
-              <label>
-                Message
-                <textarea name="message" required />
-              </label>
-              <button className="btn btn-primary" type="submit">
-                Send a note
-              </button>
-              {sent ? (
-                <p className="form-note">Opening your mail app…</p>
-              ) : null}
-            </form>
-          </div>
-        </section>
+        <Contact copied={copied} sent={sent} copyEmail={copyEmail} onSubmit={onSubmit} />
       </main>
 
-      <footer className="site-footer">
-        <span>© {new Date().getFullYear()} {profile.name}</span>
-        <a href={profile.linkedin} target="_blank" rel="noreferrer">
-          LinkedIn
-        </a>
-      </footer>
+      <Footer />
     </>
   )
 }
