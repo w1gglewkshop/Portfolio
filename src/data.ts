@@ -3,10 +3,10 @@ export const profile = {
   role: 'Developer & CS student',
   location: 'Kathmandu, Nepal',
   school: 'Softwarica College',
-  email: 'hello@bishwash.dev',
+  email: 'khadkabishwash249@gmail.com',
   availability: 'Open to internships and freelance',
-  github: 'https://github.com/',
-  linkedin: 'https://www.linkedin.com/',
+  github: 'https://github.com/w1gglewkshop',
+  linkedin: 'https://www.linkedin.com/in/bishwash-khadka-7a7bab319/',
 }
 
 export const nav = [
