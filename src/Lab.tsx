@@ -16,7 +16,7 @@ function run(raw: string): Line[] | 'clear' {
     case 'skills': return Object.entries(skills).map(([g, i]) => ({ t: `${g.padEnd(10)} ${i.join(', ')}` }))
     case 'projects': return projects.map((p, i) => ({ t: `[${i + 1}] ${p.title} — ${p.blurb}` }))
     case 'contact': return [profile.email, profile.linkedin, profile.github, profile.tryhackme].map((t) => ({ t }))
-    case 'ls': return [{ t: 'about.txt  skills.txt  projects/  contact.txt  cv.pdf' }]
+    case 'ls': return [{ t: 'about.txt  skills.txt  projects/  contact.txt  Bishwash_Khadka_CV.docx' }]
     case 'cat': return a[0] ? run(a[0].replace(/\.txt$/, '').replace('/', '')) : [{ t: 'cat: missing file', k: 'err' }]
     case 'date': return [{ t: new Date().toString() }]
     case 'echo': return [{ t: a.join(' ') }]

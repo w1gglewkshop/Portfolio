@@ -8,7 +8,7 @@ export const profile = {
   github: 'https://github.com/w1gglewkshop',
   linkedin: 'https://www.linkedin.com/in/bishwash-khadka-7a7bab319/',
   tryhackme: 'https://tryhackme.com/p/w1ggleong',
-  cv: '/cv.pdf',
+  cv: '/Bishwash_Khadka_CV.docx',
 }
 
 export const nav = [

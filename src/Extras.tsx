@@ -35,6 +35,7 @@ export function TerminalWindow() {
     const w = (c.width = c.offsetWidth), h = (c.height = c.offsetHeight)
     const drops = Array.from({ length: Math.ceil(w / 16) }, () => Math.random() * -40)
     const draw = () => {
+      if (document.documentElement.classList.contains('lite')) return
       x.fillStyle = 'rgba(3,26,44,.14)'
       x.fillRect(0, 0, w, h)
       x.fillStyle = '#19e3c1'
@@ -203,7 +204,7 @@ export function Connect() {
           className="conn"
           style={{ '--c': l.c } as React.CSSProperties}
           href={l.href}
-          download={l.dl ? 'Bishwash-CV.pdf' : undefined}
+          download={l.dl ? '' : undefined}
           target={l.href.startsWith('http') ? '_blank' : undefined}
           rel="noreferrer"
         >
@@ -238,8 +239,25 @@ export function Chrome() {
       cancelAnimationFrame(raf)
     }
   }, [])
+  const [lite, setLite] = useState(() => document.documentElement.classList.contains('lite'))
+  useEffect(() => {
+    const m = new MutationObserver(() => setLite(document.documentElement.classList.contains('lite')))
+    m.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => m.disconnect()
+  }, [])
+  const flip = () => {
+    const on = document.documentElement.classList.toggle('lite')
+    try {
+      localStorage.setItem('fx', on ? 'lite' : 'full')
+    } catch {
+      /* storage blocked */
+    }
+  }
   return (
     <>
+      <button type="button" className={`fxbtn ${lite ? 'lite' : ''}`} onClick={flip} aria-pressed={lite} title="Turn heavy visual effects on or off">
+        <i /> {lite ? 'Smooth mode: on' : 'Smooth mode: off'}
+      </button>
       <div className="progress" ref={bar} />
       <a className="totop" ref={up} href="#top" aria-label="Back to top">
         ↑
@@ -249,7 +267,7 @@ export function Chrome() {
 }
 
 export const CvButton = () => (
-  <a className="btn btn-ghost cvbtn" href={profile.cv} download="Bishwash-CV.pdf">
+  <a className="btn btn-ghost cvbtn" href={profile.cv} download="">
     <Icon k="cv" /> Download CV
   </a>
 )
@@ -387,7 +405,7 @@ export function Footer() {
           <div className="socs">
             {soc.map(([k, t, h, c]) => (
               <a key={t} className="soc" aria-label={t} title={t} href={h} style={{ '--c': c } as React.CSSProperties}
-                target={h.startsWith('http') ? '_blank' : undefined} rel="noreferrer" download={t === 'CV' ? 'Bishwash-CV.pdf' : undefined}>
+                target={h.startsWith('http') ? '_blank' : undefined} rel="noreferrer" download={t === 'CV' ? '' : undefined}>
                 <Icon k={k} />
               </a>
             ))}
