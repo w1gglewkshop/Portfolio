@@ -206,7 +206,17 @@ function Gh() {
   const [u, setU] = useState<U | null>(null)
   const [r, setR] = useState<Repo[]>([])
   const [err, setErr] = useState(false)
+  const [seen, setSeen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const io = new IntersectionObserver(([en]) => en.isIntersecting && (setSeen(true), io.disconnect()), { rootMargin: '300px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!seen) return
     let ok = true
     Promise.all([
       fetch(`https://api.github.com/users/${user}`).then((x) => x.json()),
@@ -220,12 +230,12 @@ function Gh() {
       })
       .catch(() => ok && setErr(true))
     return () => { ok = false }
-  }, [user])
+  }, [user, seen])
   const repos = useCount(u?.public_repos ?? 0)
   const fol = useCount(u?.followers ?? 0)
   const fing = useCount(u?.following ?? 0)
   return (
-    <div className="wgt wide">
+    <div className="wgt wide" ref={box}>
       <h3><Icon k="github" /> Live from GitHub</h3>
       {err ? <p className="wnote">GitHub is rate-limiting right now. <a href={profile.github} target="_blank" rel="noreferrer">Open my profile</a>.</p> : !u ? <div className="skel" /> : (
         <>

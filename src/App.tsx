@@ -50,7 +50,9 @@ export default function App() {
       <Chrome />
       <header className="site-nav">
         <a className="mark" href="#top">
-          <span>B</span>
+          <span aria-hidden="true">
+            &gt;<b>_</b>
+          </span>
           {profile.name}
         </a>
         <button
@@ -102,18 +104,6 @@ export default function App() {
             </div>
           </div>
           <aside className="hero-aside" aria-label="Quick facts">
-            <img
-              src="/profile.jpg"
-              alt={profile.name}
-              style={{
-                width: '110px',
-                height: '110px',
-                objectFit: 'cover',
-                borderRadius: '50%',
-                display: 'block',
-                margin: '0 auto 25px'
-              }}
-            />
 
             <dl>
               <div className="stat">

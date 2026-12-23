@@ -20,19 +20,48 @@ export function initFx() {
     const h = (e.target as Element | null)?.closest<HTMLElement>('.section-head h2')
     if (h) scramble(h)
   })
-  document.addEventListener('pointermove', (e) => {
-    const el = (e.target as Element | null)?.closest<HTMLElement>(SEL)
-    const t = (e.target as Element | null)?.closest<HTMLElement>('.tilt')
-    if (t) {
-      const b = t.getBoundingClientRect()
-      t.style.setProperty('--rx', `${((e.clientX - b.left) / b.width - 0.5) * 10}deg`)
-      t.style.setProperty('--ry', `${-((e.clientY - b.top) / b.height - 0.5) * 10}deg`)
+  let ring: HTMLElement | null = null
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0, rraf = 0
+  let ev: PointerEvent | null = null
+  const loop = () => {
+    x += (tx - x) * 0.18
+    y += (ty - y) * 0.18
+    if (ring) ring.style.transform = `translate(${x}px,${y}px)`
+    rraf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(loop) : 0
+  }
+  const apply = () => {
+    raf = 0
+    if (!ev) return
+    const t0 = ev.target as Element | null
+    const el = t0?.closest<HTMLElement>(SEL)
+    const t = t0?.closest<HTMLElement>('.tilt')
+    const rt = t?.getBoundingClientRect()
+    const re = el === t ? rt : el?.getBoundingClientRect()
+    if (t && rt) {
+      t.style.setProperty('--rx', `${((ev.clientX - rt.left) / rt.width - 0.5) * 10}deg`)
+      t.style.setProperty('--ry', `${-((ev.clientY - rt.top) / rt.height - 0.5) * 10}deg`)
     }
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    el.style.setProperty('--my', `${e.clientY - r.top}px`)
-  })
+    if (el && re) {
+      el.style.setProperty('--mx', `${ev.clientX - re.left}px`)
+      el.style.setProperty('--my', `${ev.clientY - re.top}px`)
+    }
+    ring?.classList.toggle('big', !!t0?.closest('a,button,.tilt'))
+  }
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      ev = e
+      tx = e.clientX
+      ty = e.clientY
+      if (ring && !rraf) rraf = requestAnimationFrame(loop)
+      if (!raf) raf = requestAnimationFrame(apply)
+    },
+    { passive: true },
+  )
+  if (matchMedia('(pointer:fine)').matches) {
+    ring = document.body.appendChild(document.createElement('div'))
+    ring.className = 'ring'
+  }
   const io = new IntersectionObserver(
     (items) =>
       items.forEach((i) => {
@@ -55,23 +84,9 @@ export function initFx() {
   }, 200)
   document.addEventListener('pointerout', (e) => {
     const t = (e.target as Element | null)?.closest<HTMLElement>('.tilt')
-    if (t && !t.contains(e.relatedTarget as Node)) t.style.cssText += '--rx:0deg;--ry:0deg'
-  })
-  if (matchMedia('(pointer:fine)').matches) {
-    const ring = document.body.appendChild(document.createElement('div'))
-    ring.className = 'ring'
-    let x = 0, y = 0, tx = 0, ty = 0
-    document.addEventListener('pointermove', (e) => {
-      tx = e.clientX
-      ty = e.clientY
-      ring.classList.toggle('big', !!(e.target as Element).closest('a,button,.tilt'))
-    })
-    const loop = () => {
-      x += (tx - x) * 0.18
-      y += (ty - y) * 0.18
-      ring.style.transform = `translate(${x}px,${y}px)`
-      requestAnimationFrame(loop)
+    if (t && !t.contains(e.relatedTarget as Node)) {
+      t.style.setProperty('--rx', '0deg')
+      t.style.setProperty('--ry', '0deg')
     }
-    loop()
-  }
+  })
 }

@@ -34,7 +34,7 @@ export function TerminalWindow() {
     if (!c || !x || matchMedia('(prefers-reduced-motion:reduce)').matches) return
     const w = (c.width = c.offsetWidth), h = (c.height = c.offsetHeight)
     const drops = Array.from({ length: Math.ceil(w / 16) }, () => Math.random() * -40)
-    const id = window.setInterval(() => {
+    const draw = () => {
       x.fillStyle = 'rgba(3,26,44,.14)'
       x.fillRect(0, 0, w, h)
       x.fillStyle = '#19e3c1'
@@ -43,8 +43,23 @@ export function TerminalWindow() {
         x.fillText(String.fromCharCode(0x30a0 + Math.random() * 60), i * 16, y * 16)
         drops[i] = y * 16 > h && Math.random() > 0.97 ? 0 : y + 1
       })
-    }, 70)
-    return () => clearInterval(id)
+    }
+    let id = 0, on = false
+    const set = () => {
+      clearInterval(id)
+      id = on && !document.hidden ? window.setInterval(draw, 70) : 0
+    }
+    const io = new IntersectionObserver(([en]) => {
+      on = en.isIntersecting
+      set()
+    })
+    io.observe(c)
+    document.addEventListener('visibilitychange', set)
+    return () => {
+      clearInterval(id)
+      io.disconnect()
+      document.removeEventListener('visibilitychange', set)
+    }
   }, [])
   const up = Math.floor((now.getTime() - t0) / 1000)
   const day = now.toLocaleDateString(undefined, { weekday: 'long' }).toUpperCase()
@@ -202,19 +217,31 @@ export function Connect() {
 }
 
 export function Chrome() {
-  const [y, setY] = useState(0)
+  const bar = useRef<HTMLDivElement>(null)
+  const up = useRef<HTMLAnchorElement>(null)
   useEffect(() => {
+    let raf = 0
     const f = () => {
+      raf = 0
       const h = document.documentElement
-      setY(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))
+      const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)
+      if (bar.current) bar.current.style.transform = `scaleX(${p})`
+      up.current?.classList.toggle('show', p > 0.08)
     }
-    window.addEventListener('scroll', f, { passive: true })
-    return () => window.removeEventListener('scroll', f)
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(f)
+    }
+    window.addEventListener('scroll', on, { passive: true })
+    f()
+    return () => {
+      window.removeEventListener('scroll', on)
+      cancelAnimationFrame(raf)
+    }
   }, [])
   return (
     <>
-      <div className="progress" style={{ transform: `scaleX(${y})` }} />
-      <a className={`totop ${y > 0.08 ? 'show' : ''}`} href="#top" aria-label="Back to top">
+      <div className="progress" ref={bar} />
+      <a className="totop" ref={up} href="#top" aria-label="Back to top">
         ↑
       </a>
     </>
@@ -240,6 +267,10 @@ function useClock(tz?: string) {
     return () => clearInterval(id)
   }, [])
   return t.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+}
+
+function KtTime() {
+  return <>{useClock('Asia/Kathmandu')}</>
 }
 
 const STEPS: [Key, string][] = [
@@ -293,7 +324,6 @@ type CProps = {
 }
 
 export function Contact({ copied, sent, copyEmail, onSubmit }: CProps) {
-  const kt = useClock('Asia/Kathmandu')
   return (
     <section className="section" id="contact">
       <div className="section-head">
@@ -315,7 +345,7 @@ export function Contact({ copied, sent, copyEmail, onSubmit }: CProps) {
             </button>
           </div>
           <div className="irow"><Icon k="pin" /><span>{profile.location}</span></div>
-          <div className="irow"><Icon k="clock" /><span>{kt} local time</span></div>
+          <div className="irow"><Icon k="clock" /><span><KtTime /> local time</span></div>
           <div className="irow"><Icon k="cap" /><span>{profile.school}</span></div>
         </div>
         <form className="cform" onSubmit={onSubmit}>
@@ -333,7 +363,6 @@ export function Contact({ copied, sent, copyEmail, onSubmit }: CProps) {
 }
 
 export function Footer() {
-  const kt = useClock('Asia/Kathmandu')
   const soc: [Key, string, string, string][] = [
     ['linkedin', 'LinkedIn', profile.linkedin, '#0a66c2'],
     ['github', 'GitHub', profile.github, '#a371f7'],
@@ -345,7 +374,7 @@ export function Footer() {
     <footer className="foot">
       <div className="foot-grid">
         <div>
-          <a className="mark" href="#top"><span>{profile.name[0]}</span> {profile.name}</a>
+          <a className="mark" href="#top"><span aria-hidden="true">&gt;<b>_</b></span> {profile.name}</a>
           <p className="fmuted">{profile.role}. Learning how systems break, then building them to hold.</p>
           <span className="badge"><i />{profile.availability}</span>
         </div>
@@ -369,7 +398,7 @@ export function Footer() {
           <p className="irow"><Icon k="mail" /><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
           <p className="irow"><Icon k="pin" />{profile.location}</p>
           <p className="irow"><Icon k="cap" />{profile.school}</p>
-          <p className="irow"><Icon k="clock" />{kt} Kathmandu</p>
+          <p className="irow"><Icon k="clock" /><KtTime /> Kathmandu</p>
         </div>
       </div>
       <div className="foot-bar">
