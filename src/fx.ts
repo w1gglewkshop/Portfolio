@@ -1,5 +1,25 @@
 const SEL = '.hero-aside,.project,.panel,.skill-col,.stat,.sgroup,.focus-card,.acard,.cinfo,.cform'
+const CH = '!<>-_/[]{}=+*^?#01'
+function scramble(el: HTMLElement) {
+  if (el.dataset.run || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+  const to = (el.dataset.t ??= el.textContent ?? '')
+  el.dataset.run = '1'
+  let n = 0
+  const id = window.setInterval(() => {
+    el.textContent = [...to].map((c, i) => (c === ' ' || i < n / 2 ? c : CH[Math.floor(Math.random() * CH.length)])).join('')
+    if (++n > to.length * 2) {
+      clearInterval(id)
+      el.textContent = to
+      delete el.dataset.run
+    }
+  }, 28)
+}
+
 export function initFx() {
+  document.addEventListener('pointerover', (e) => {
+    const h = (e.target as Element | null)?.closest<HTMLElement>('.section-head h2')
+    if (h) scramble(h)
+  })
   document.addEventListener('pointermove', (e) => {
     const el = (e.target as Element | null)?.closest<HTMLElement>(SEL)
     const t = (e.target as Element | null)?.closest<HTMLElement>('.tilt')
@@ -18,6 +38,8 @@ export function initFx() {
       items.forEach((i) => {
         if (i.isIntersecting) {
           i.target.classList.add('in')
+          const h = i.target.matches('.section-head') ? i.target.querySelector<HTMLElement>('h2') : null
+          if (h) scramble(h)
           io.unobserve(i.target)
         }
       }),
@@ -25,7 +47,7 @@ export function initFx() {
   )
   window.setTimeout(() => {
     document
-      .querySelectorAll('.section-head,.project,.panel,.focus-card,.sgroup,.acard,.timeline,.cinfo,.cform,.foot-grid,.ft')
+      .querySelectorAll('.section-head,.project,.panel,.focus-card,.sgroup,.acard,.timeline,.cinfo,.cform,.foot-grid,.ft,.shell,.wgt')
       .forEach((el) => {
         el.classList.add('reveal')
         io.observe(el)

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Lab } from './Lab'
 import { About, Chrome, Contact, CvButton, Footer, Marquee, Skills, StatIcon, TerminalWindow } from './Extras'
 import { about, nav, profile, projects } from './data'
 
@@ -178,6 +179,8 @@ export default function App() {
         <About text={about} />
 
         <Skills />
+
+        <Lab />
 
         <Contact copied={copied} sent={sent} copyEmail={copyEmail} onSubmit={onSubmit} />
       </main>

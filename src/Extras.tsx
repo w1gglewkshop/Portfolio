@@ -3,7 +3,7 @@ import { nav, profile, skills } from './data'
 import { ICONS } from './icons'
 
 type Key = keyof typeof ICONS
-const Icon = ({ k }: { k: Key }) => (
+export const Icon = ({ k }: { k: Key }) => (
   <svg viewBox={ICONS[k].vb} aria-hidden="true">
     <path d={ICONS[k].d} />
   </svg>
@@ -297,7 +297,7 @@ export function Contact({ copied, sent, copyEmail, onSubmit }: CProps) {
   return (
     <section className="section" id="contact">
       <div className="section-head">
-        <p className="kicker">04 — Contact</p>
+        <p className="kicker">05 — Contact</p>
         <h2>Tell me what you are building.</h2>
       </div>
       <Connect />
