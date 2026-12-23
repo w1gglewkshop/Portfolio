@@ -35,7 +35,6 @@ export function TerminalWindow() {
     const w = (c.width = c.offsetWidth), h = (c.height = c.offsetHeight)
     const drops = Array.from({ length: Math.ceil(w / 16) }, () => Math.random() * -40)
     const draw = () => {
-      if (document.documentElement.classList.contains('lite')) return
       x.fillStyle = 'rgba(3,26,44,.14)'
       x.fillRect(0, 0, w, h)
       x.fillStyle = '#19e3c1'
@@ -85,7 +84,9 @@ export function TerminalWindow() {
         <svg className="scene" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <path d="M0 300V190C140 150 220 170 330 215S560 260 800 170V300Z" fill="#010d1a" />
           <path d="M0 190C140 150 220 170 330 215S560 260 800 170" fill="none" stroke="#e6b84a" strokeWidth="3" />
-          <g className="tree" fill="#010d1a" stroke="#e6b84a" strokeWidth="2">
+        </svg>
+        <svg className="scene trees" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <g fill="#010d1a" stroke="#e6b84a" strokeWidth="2">
             <path d="M600 262l-30 38h60zM600 222l-24 44h48zM600 182l-19 44h38z" />
             <path d="M700 240l-22 50h44zM700 205l-17 40h34z" />
           </g>
@@ -239,25 +240,9 @@ export function Chrome() {
       cancelAnimationFrame(raf)
     }
   }, [])
-  const [lite, setLite] = useState(() => document.documentElement.classList.contains('lite'))
-  useEffect(() => {
-    const m = new MutationObserver(() => setLite(document.documentElement.classList.contains('lite')))
-    m.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => m.disconnect()
-  }, [])
-  const flip = () => {
-    const on = document.documentElement.classList.toggle('lite')
-    try {
-      localStorage.setItem('fx', on ? 'lite' : 'full')
-    } catch {
-      /* storage blocked */
-    }
-  }
   return (
     <>
-      <button type="button" className={`fxbtn ${lite ? 'lite' : ''}`} onClick={flip} aria-pressed={lite} title="Turn heavy visual effects on or off">
-        <i /> {lite ? 'Smooth mode: on' : 'Smooth mode: off'}
-      </button>
+      <div className="bg" aria-hidden="true"><i /><i /><i /></div>
       <div className="progress" ref={bar} />
       <a className="totop" ref={up} href="#top" aria-label="Back to top">
         ↑

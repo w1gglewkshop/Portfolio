@@ -222,12 +222,15 @@ body::before{display:none}
 html::before{animation:none}
 body::after{inset:-8%}
 .hero::after{filter:none;opacity:.3;-webkit-mask-image:radial-gradient(circle,#000 0,transparent 68%);mask-image:radial-gradient(circle,#000 0,transparent 68%)}
-.site-nav{backdrop-filter:blur(10px);background:rgba(9,10,34,.82)}
+.site-nav{backdrop-filter:none;background:rgba(9,10,34,.92)}
 .ring{mix-blend-mode:normal}
-html.lite::before,html.lite body::after,html.lite .hero::after,html.lite .rain,html.lite .stars{display:none}
-html.lite .site-nav{backdrop-filter:none;background:#090a22f2}
-html.lite .hero h1,html.lite .section-head h2::after,html.lite .foot::before,html.lite .track,html.lite .soc,html.lite .hero-aside,html.lite .tree,html.lite .moon,html.lite .banner{animation:none}
-html.lite .reveal{transition-duration:.25s}
-.fxbtn{position:fixed;left:18px;bottom:18px;z-index:90;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(9,10,34,.92);color:var(--ink);font:600 .8rem var(--sans);cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s}
-.fxbtn:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 8px 24px rgba(25,227,193,.3)}
-.fxbtn i{width:8px;height:8px;border-radius:50%;background:var(--accent)}.fxbtn.lite i{background:#f0a030}
+body::after{display:none}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;will-change:transform}
+.bg i:nth-child(1){left:2%;top:8%;width:600px;height:600px;background:radial-gradient(circle closest-side,rgba(139,107,255,.3),transparent);animation:orbA 22s ease-in-out infinite alternate}
+.bg i:nth-child(2){right:-4%;bottom:-6%;width:720px;height:720px;background:radial-gradient(circle closest-side,rgba(25,227,193,.17),transparent);animation:orbB 26s ease-in-out infinite alternate}
+.bg i:nth-child(3){left:52%;top:-6%;width:540px;height:540px;background:radial-gradient(circle closest-side,rgba(58,160,255,.22),transparent);animation:orbC 19s ease-in-out infinite alternate}
+@keyframes orbA{to{transform:translate3d(9vw,-6vh,0) scale(1.18)}}
+@keyframes orbB{to{transform:translate3d(-8vw,7vh,0) scale(1.12)}}
+@keyframes orbC{to{transform:translate3d(-6vw,10vh,0) scale(1.2)}}
+.trees{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite alternate}
